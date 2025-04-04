@@ -1,0 +1,111 @@
+.anacont {
+    display: flex;
+    align-items: center;
+    height: 100vh;
+    margin-left: 150px;
+    flex: 1;
+}
+
+
+.formRate{
+    width: 25%;
+    height: 90%;
+    margin-left: 100px;
+}
+
+.table {
+    width: 70px;
+    border: none;
+    border-collapse: collapse; /* Remove space between table cells */
+}
+
+.img {
+    width: 1400px; /* Modifier la largeur selon vos besoins */
+    height: auto; /* Cela permet de maintenir le ratio d'aspect */
+    display: inline-block; /* Assurez-vous que l'image prend toute la largeur du conteneur */
+}
+.table td {
+    width: 100%;
+    border: none;
+    padding: 10px 15px; /* Ajuster le rembourrage des cellules pour les agrandir */
+}
+.fg {
+    margin: 0; /* Remove margin */
+    width: 150px;
+
+}
+.fg1{
+    align-items: center;
+}
+
+.saut {
+    display: flex;
+    width: 800px;
+    flex-direction: column;
+    margin-left: 100px;
+    margin-top: 40px;
+    margin-bottom: 40px;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: #292d30ad;
+}
+
+.fg input[type="text"],
+.fg input[type="number"],
+.fg input[type="date"],
+.fg input[type="float"],
+.fg textarea {
+    width: 100px; /* Reduce width */
+    height: 30px; /* Reduce height */
+    padding: 5px; /* Reduce padding */
+    margin-bottom: 2px; /* Reduce margin-bottom */
+}
+
+.fg1-textobservation {
+    width: 400px; /* Ajuster cette valeur selon la largeur souhaitée */
+    height: 90px; /* Laisser la hauteur ajustable automatiquement */
+}
+
+
+.button-pair {
+    display: flex;
+    justify-content: space-between; /* Adjust spacing between buttons */
+    width: 100%; /* Ensure container occupies full width */
+    margin-bottom: 10px; /* Add some space between rows of buttons */
+}
+
+.bt {
+    padding: 10px 20px; /* Adjust padding for better visual appeal */
+    margin: 5px 2px; /* Reduce margin between buttons */
+    border: none;
+    border-radius: 5px;
+    color: #fff;
+    cursor: pointer;
+    background-color: #45a049;
+    font-size: 14px; /* Adjust font size */
+    transition: background-color 0.3s ease; /* Add smooth transition on hover */
+}
+
+.bt:hover {
+    background-color: #4caf50; /* Green */
+    color: white;
+    transform: scale(1.05); /* Increase size on hover */
+    transition: background-color 0.3s ease, transform 0.3s ease; /* Add transition for smoother effect */
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19); /* Add shadow */
+}
+
+
+
+.bt-anacont {
+    display: flex;
+    flex-direction: column; /* Align buttons vertically */
+    align-items: center; /* Center align buttons */
+    width: 100%; /* Ensure container occupies full width */
+}
+
+.fg1 {
+    margin-left: 10px;
+}
+
+
+

@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { jsPDF } from "jspdf";
-import SuccessMessage from "./SuccessMessage";
-import ConfirmationPopup from "./ConfirmationPopup";
 import "../styles/GestionRate.css";
 import 'jspdf-autotable';
 import { Link } from "react-router-dom";
@@ -30,9 +28,6 @@ function GestionSaut() {
         created_at: "",
     });
     const [successMessage, setSuccessMessage] = useState("");
-    const [isUpdatePopupOpen, setIsUpdatePopupOpen] = useState(false);
-    const [isDeletePopupOpen, setIsDeletePopupOpen] = useState(false);
-    const [selectedId, setSelectedId] = useState(null);
 
     useEffect(() => {
         fetchData();
@@ -52,24 +47,6 @@ function GestionSaut() {
         setFormData({ ...formData, [name]: value });
     };
 
-    const handleUpdateConfirm = async () => {
-        setIsUpdatePopupOpen(false);
-        handleUpdate();
-    };
-
-    const handleUpdateConfirmation = () => {
-        setIsUpdatePopupOpen(true);
-    };
-
-    const handleDeleteConfirm = async () => {
-        setIsDeletePopupOpen(false);
-        handleDelete(selectedId);
-    };
-
-    const handleDeleteConfirmation = (id) => {
-        setSelectedId(id);
-        setIsDeletePopupOpen(true);
-    };
 
     const handleUpdate = async () => {
         try {
@@ -89,7 +66,6 @@ function GestionSaut() {
     const handleDelete = async (id) => {
         try {
             await axios.delete(`http://127.0.0.1:8000/api/sautage/${id}`);
-            setSuccessMessage("Données supprimées avec succès !");
             fetchData();
         } catch (error) {
             console.error("Error deleting data:", error);
@@ -294,11 +270,10 @@ function GestionSaut() {
     return (
         <div className="containerGestion">
             <h1 style={{color: "white", marginBottom: "30px"}}>Gestions des sautages</h1>
-            {successMessage && <SuccessMessage message={successMessage}/>}
             <br/>
             <div className="formRow" style={{marginLeft: "130px", marginRight: "130px"}}>
                 <div className="formGroup">
-                    <label>R 17ms:</label>
+                    <label>date</label>
                     <input
                         type="date"
                         name="date"
@@ -307,7 +282,7 @@ function GestionSaut() {
                     />
                 </div>
                 <div className="formGroup">
-                    <label>R 17ms:</label>
+                    <label>numero_commande</label>
                     <input
                         type="number"
                         name="numero_commande"
@@ -316,7 +291,7 @@ function GestionSaut() {
                     />
                 </div>
                 <div className="formGroup">
-                    <label>R 17ms:</label>
+                    <label>h_arrivee_camions</label>
                     <input
                         type="text"
                         name="h_arrivee_camions"
@@ -325,7 +300,7 @@ function GestionSaut() {
                     />
                 </div>
                 <div className="formGroup">
-                    <label>R 17ms:</label>
+                    <label>blf_artifices</label>
                     <input
                         type="text"
                         name="blf_artifices"
@@ -334,7 +309,7 @@ function GestionSaut() {
                     />
                 </div>
                 <div className="formGroup">
-                    <label>R 17ms:</label>
+                    <label>effictif</label>
                     <input
                         type="text"
                         name="effictif"
@@ -343,7 +318,7 @@ function GestionSaut() {
                     />
                 </div>
                 <div className="formGroup">
-                    <label>R 17ms:</label>
+                    <label>blf_ammonix</label>
                     <input
                         type="text"
                         name="blf_ammonix"
@@ -352,7 +327,7 @@ function GestionSaut() {
                     />
                 </div>
                 <div className="formGroup">
-                    <label>R 25ms:</label>
+                    <label>bs_tovex_artifices</label>
                     <input
                         type="text"
                         name="bs_tovex_artifices"
@@ -361,7 +336,7 @@ function GestionSaut() {
                     />
                 </div>
                 <div className="formGroup">
-                    <label>R 42ms:</label>
+                    <label>son</label>
                     <input
                         type="number"
                         name="son"
@@ -370,7 +345,7 @@ function GestionSaut() {
                     />
                 </div>
                 <div className="formGroup">
-                    <label>R 65ms:</label>
+                    <label>blf_tovex</label>
                     <input
                         type="text"
                         name="blf_tovex"
@@ -379,7 +354,7 @@ function GestionSaut() {
                     />
                 </div>
                 <div className="formGroup">
-                    <label>R 100ms:</label>
+                    <label>type</label>
                     <input
                         type="text"
                         name="type"
@@ -388,7 +363,7 @@ function GestionSaut() {
                     />
                 </div>
                 <div className="formGroup">
-                    <label>Ligne de tir:</label>
+                    <label>frequence</label>
                     <input
                         type="number"
                         name="frequence"
@@ -397,7 +372,7 @@ function GestionSaut() {
                     />
                 </div>
                 <div className="formGroup">
-                    <label>A-E-I:</label>
+                    <label>heure_tir</label>
                     <input
                         type="text"
                         name="heure_tir"
@@ -406,7 +381,7 @@ function GestionSaut() {
                     />
                 </div>
                 <div className="formGroup">
-                    <label>A-E-I:</label>
+                    <label>bs_ammonix</label>
                     <input
                         type="text"
                         name="bs_ammonix"
@@ -415,7 +390,7 @@ function GestionSaut() {
                     />
                 </div>
                 <div className="formGroup">
-                    <label>A-E-I:</label>
+                    <label>vitesse</label>
                     <input
                         type="number"
                         name="vitesse"
@@ -437,7 +412,7 @@ function GestionSaut() {
             </div>
             <button
                 type="button"
-                onClick={handleUpdateConfirmation}
+                onClick={handleUpdate}
                 style={{width: "300px"}}
                 className="button"
             >
@@ -512,7 +487,7 @@ function GestionSaut() {
                                 <td>
                                     <button
                                         style={{padding: "5px", width: "100px"}}
-                                        onClick={() => handleDeleteConfirmation(item.id)}
+                                        onClick={() => handleDelete(item.id)}
                                         className="button"
                                     >
                                         Supprimer
@@ -533,20 +508,6 @@ function GestionSaut() {
                     </table>
                 </div>
             </div>
-            {isUpdatePopupOpen && (
-                <ConfirmationPopup
-                    message="Êtes-vous sûr de vouloir modifier ces données ?"
-                    onConfirm={handleUpdateConfirm}
-                    onCancel={() => setIsUpdatePopupOpen(false)}
-                />
-            )}
-            {isDeletePopupOpen && (
-                <ConfirmationPopup
-                    message="Êtes-vous sûr de vouloir supprimer ces données ?"
-                    onConfirm={handleDeleteConfirm}
-                    onCancel={() => setIsDeletePopupOpen(false)}
-                />
-            )}
         </div>
     );
 }

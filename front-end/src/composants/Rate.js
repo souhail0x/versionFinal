@@ -7,8 +7,6 @@ import okImage from '../images/ok.png';
 import {Link} from "react-router-dom";
 
 const Rate = () => {
-    const [isAddPopupOpen, setIsAddPopupOpen] = useState(false);
-    const [isEmptyPopupOpen, setIsEmptyPopupOpen] = useState(false);
     const [data, setData] = useState(null);
     const [successMessage, setSuccessMessage] = useState("");
     // Déclaration des états pour les champs du formulaire
@@ -59,48 +57,39 @@ const Rate = () => {
     };
 
     // Fonction pour gérer l'envoi des données au backend
-    const handleAddConfirm = async () => {
-        setIsAddPopupOpen(false);
-        try {
-            const response = await fetch("http://127.0.0.1:8000/api/rate", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(formData),
-            });
-
-            if (response.ok) {
-                const responseData = await response.json();
-                console.log("Données ajoutées avec succès :", responseData); // Affiche la réponse JSON du serveur
-                setSuccessMessage("Données ajoutées avec succès !");
-                setTimeout(() => {
-                    setSuccessMessage("");
-                }, 2000);
-                fetchData(); // Recharger les données après ajout
-                handleClearForm(); // Réinitialiser le formulaire après ajout
-            } else {
-                console.error("Erreur lors de l'ajout de données :", await response.text());
-            }
-        } catch (error) {
-            console.error("Erreur réseau:", error);
-        }
-    };
-
-    const handleAddConfirmation = (event) => {
+    const handleAddConfirmation = async (event) => {
         event.preventDefault(); // Empêche le comportement par défaut du formulaire
         const isFormFilled = Object.values(formData).every(value => value !== "");
         if (isFormFilled) {
-            setIsAddPopupOpen(true);
+            try {
+                const response = await fetch("http://127.0.0.1:8000/api/rate", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(formData),
+                });
+
+                if (response.ok) {
+                    const responseData = await response.json();
+                    console.log("Données ajoutées avec succès :", responseData); // Affiche la réponse JSON du serveur
+                    setSuccessMessage("Données ajoutées avec succès !");
+                    setTimeout(() => {
+                        setSuccessMessage("");
+                    }, 2000);
+                    fetchData(); // Recharger les données après ajout
+                    handleClearForm(); // Réinitialiser le formulaire après ajout
+                } else {
+                    console.error("Erreur lors de l'ajout de données :", await response.text());
+                }
+            } catch (error) {
+                console.error("Erreur réseau:", error);
+            }
         } else {
-            setIsEmptyPopupOpen(true);
+            console.error("Veuillez remplir tous les champs avant de soumettre.");
         }
     };
 
-    const handleClosePopup = () => {
-        setIsAddPopupOpen(false);
-        setIsEmptyPopupOpen(false);
-    };
 
     const fetchLastEnteredId = async () => {
         try {
@@ -250,24 +239,10 @@ const Rate = () => {
                             Effacer
                         </button>
                         <Link to="/GestionRate">
-                            <button className="btn btn-clear" style={{width: "50%", marginTop: "10px"}}>GestionRate
+                            <button className="btn btn-clear" style={{width: "50%", marginTop: "10px"}}>Ratés
                             </button>
                         </Link>
-                        {/* Popup pour la confirmation de l'ajout */}
-                        {isAddPopupOpen && (
-                            <ConfirmationPopup
-                                message="Êtes-vous sûr de vouloir ajouter ces données ?"
-                                onConfirm={handleAddConfirm}
-                                onCancel={() => setIsAddPopupOpen(false)}
-                            />
-                        )}
-                        {/* Popup si le formulaire est incomplet */}
-                        {isEmptyPopupOpen && (
-                            <ConfirmationPopup
-                                message="Veuillez remplir tous les champs avant de soumettre."
-                                onConfirm={() => setIsEmptyPopupOpen(false)}
-                            />
-                        )}
+
                     </div>
                 </form>
 

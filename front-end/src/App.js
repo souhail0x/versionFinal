@@ -15,6 +15,9 @@ import Login from "./composants/Login";
 import UserList from "./composants/crudUsers";
 import Logout from "./composants/logout";
 import LogoutPopUp from "./composants/logout";
+import Rate from "./composants/Rate";
+import GestionRate from "./composants/GestionRate";
+import GestionSaut from "./composants/GestionSaut";
 
 function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -74,6 +77,9 @@ function App() {
                   <Route path="/dashboard" element={<DashboardPage />} />
                   <Route path="/archive" element={<ArchivePage />} />
                   <Route path="/logout" element={<LogoutPopUp />} />
+                  <Route path="/Rate" element={<Rate />} />
+                  <Route path="/GestionRate" element={<GestionRate />} />
+                  <Route path="/GestionSautage" element={<GestionSaut />} />
 
                 </>
               ) : (

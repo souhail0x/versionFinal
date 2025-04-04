@@ -257,7 +257,7 @@ function CommandPage2() {
 
       let ammonix =
         parseFloat(formData.dosage_prevu) * volume * Math.pow(10, -3);
-      let dosage = ammonix / (parseInt(formData.nombre_trous) * parseInt(formData.maille_banquette) * parseInt(formData.espacement) * parseInt(formData.profondeur));
+      let dosage = 1000 * ammonix / (parseInt(formData.nombre_trous) * parseInt(formData.maille_banquette) * parseInt(formData.espacement) * parseInt(formData.profondeur));
       let tovex;
       if (formData.mode_charge === "unique") {
         tovex = parseInt(formData.nombre_trous) / parseInt(2);
@@ -590,7 +590,7 @@ function CommandPage2() {
                   >
                     <option value="">select Foration</option>
                     <option value="PV1">PV1</option>
-                    <option value="DK6">DK6</option>
+                    <option value="DKS">DKS</option>
                     <option value="SKF1">SKF1</option>
                     <option value="SNF2">SNF2</option>
                     <option value="D500">D500</option>
@@ -691,7 +691,7 @@ function CommandPage2() {
                     <option value="PH2">PH2</option>
                     <option value="Procaneq">Procaneq</option>
                     <option value="NGE">NGE</option>
-                    <option value="EE">EE</option>
+                    <option value="ZD11">D11</option>
                     <option value="Transwin">Transwin</option>
                     <option value="Tenchnozaim">Tenchnozaim</option>
                   </select>
@@ -727,7 +727,7 @@ function CommandPage2() {
                   >
                     <option value="">select zone de tir </option>
                     <option value="LBRAYKIYIN">LBRAYKIYIN</option>
-                    <option value="LBRAHLA">LBRAHLA</option>
+                    <option value="LBRHIRA">LBRHIRA</option>
                   </select>
                 </div>
               </td>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\RateController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -59,7 +60,7 @@ Route::get('/gestion-stocks/{id}', [StockController::class, 'show']); // Affiche
 Route::put('/gestion-stocks/{id}', [StockController::class, 'update']); // Mettre à jour un stock par son ID
 Route::delete('/gestion-stocks/{id}', [StockController::class, 'destroy']); // Supprimer un stock par son ID
 
-//etat de chantie 
+//etat de chantie
 Route::get('/etat-chantiers', [EtatChantierController::class, 'index']);
 Route::post('/etat-chantiers', [EtatChantierController::class, 'store']);
 Route::put('/etat-chantiers/{id}', [EtatChantierController::class, 'update']);
@@ -72,16 +73,24 @@ Route::post('/login', [AuthController::class, 'login']);
 // Protected routes (require authentication)
 Route::middleware(['auth:sanctum,ability:admin-rules'])->group(function () {
     Route::get('/users', [UserManagementController::class, 'index']);
-    
+
     Route::get('/users/show/{user}', [UserManagementController::class, 'show']);
     Route::put('/users/update/{user}', [UserManagementController::class, 'update']);
     Route::delete('/users/delete/{user}', [UserManagementController::class, 'destroy']);
-    
+
 });
 Route::middleware(['auth:sanctum'])->group(function () {
-    
+
     Route::post('/logout', [AuthController::class, 'logout']);
 });
 
 // Archive
 Route::get('/archive', [ArchiveController::class, 'index']);
+
+
+//rate
+Route::get('rate', [RateController::class, 'index']);
+Route::post('rate', [RateController::class, 'store']);
+Route::get('rate/{id}', [RateController::class, 'show']);
+Route::put('rate/{id}', [RateController::class, 'update']);
+Route::delete('rate/{id}', [RateController::class, 'destroy']);

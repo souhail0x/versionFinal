@@ -1,18 +1,28 @@
-import React, { useState, useEffect } from "react";
-import axios from "axios";
+import React, { useState } from "react";
 import "../styles/SautagePage.css";
-import ConfirmationPopup from "./ConfirmationPopup";
 import SuccessMessage from "./SuccessMessage";
+import {Link} from "react-router-dom";
 
 const SautagePage = () => {
-  const [isAddPopupOpen, setIsAddPopupOpen] = useState(false);
-  const [isEmptyPopupOpen, setIsEmptyPopupOpen] = useState(false);
-  const [isDeletePopupOpen, setIsDeletePopupOpen] = useState(false);
-  const [isEditPopupOpen, setIsEditPopupOpen] = useState(false);
-  const [ItemId, setItemId] = useState(null);
-  const [data, setData] = useState(null);
-  const [successMessage, setSuccessMessage] = useState("");
   // Déclaration des états pour les champs du formulaire
+  const [date, setDate] = useState("");
+  const [numeroExecution, setNumeroExecution] = useState("");
+  const [numeroCommande, setNumeroCommande] = useState("");
+  const [hArriveeCamions, setHArriveeCamions] = useState("");
+  const [blfArtifices, setBlfArtifices] = useState("");
+  const [effictif, setEffictif] = useState("");
+  const [blfAmmonix, setBlfAmmonix] = useState("");
+  const [bsTovexArtifices, setBsTovexArtifices] = useState("");
+  const [son, setSon] = useState("");
+  const [blfTovex, setBlfTovex] = useState("");
+  const [type, setType] = useState("");
+  const [frequence, setFrequence] = useState("");
+  const [heureTir, setHeureTir] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [bsAmmonix, setBsAmmonix] = useState("");
+  const [vitesse, setVitesse] = useState("");
+  const [observation, setObservation] = useState("");
+
   const [formData, setFormData] = useState({
     date: "",
     numero_execution: "",
@@ -32,224 +42,176 @@ const SautagePage = () => {
     observation: "",
   });
 
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-    setFormData({
-      ...formData,
-      [name]: value,
-    });
-  };
-
-  const fetchData = async () => {
-    try {
-      const response = await axios.get("http://127.0.0.1:8000/api/sautage");
-      setData(response.data);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  };
-
-  useEffect(() => {
-    fetchData();
-    fetchLastEnteredId(); 
-  }, []);
-  
   const handleClearForm = () => {
-    setFormData({
-      date: "",
-      numero_execution: "",
-      numero_commande: "",
-      h_arrivee_camions: "",
-      blf_artifices: "",
-      effictif: "",
-      blf_ammonix: "",
-      bs_tovex_artifices: "",
-      son: "",
-      blf_tovex: "",
-      type: "",
-      frequence: "",
-      heure_tir: "",
-      bs_ammonix: "",
-      vitesse: "",
-      observation: "",
-    });
+    setDate("");
+    setNumeroExecution("");
+    setNumeroCommande("");
+    setHArriveeCamions("");
+    setBlfArtifices("");
+    setEffictif("");
+    setBlfAmmonix("");
+    setBsTovexArtifices("");
+    setSon("");
+    setBlfTovex("");
+    setType("");
+    setFrequence("");
+    setHeureTir("");
+    setBsAmmonix("");
+    setVitesse("");
+    setObservation("");
   };
+
 
   // Fonction pour gérer l'envoi des données au backend
-  const handleAddConfirm = async () => {
-    setIsAddPopupOpen(false);
+// Fonction pour gérer l'envoi des données au backend
+  const handleAjouter = async (e) => {
+    e.preventDefault();
+    const data = {
+      date,
+      numero_execution: numeroExecution,
+      numero_commande: numeroCommande,
+      h_arrivee_camions: hArriveeCamions,
+      blf_artifices: blfArtifices,
+      effictif,
+      blf_ammonix: blfAmmonix,
+      bs_tovex_artifices: bsTovexArtifices,
+      son,
+      blf_tovex: blfTovex,
+      type,
+      frequence,
+      heure_tir: heureTir,
+      bs_ammonix: bsAmmonix,
+      vitesse,
+      observation,
+    };
+
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/sautage", {
-        method: "POST",
+      const response = await fetch('http://127.0.0.1:8000/api/sautage', {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(data),
       });
 
       if (response.ok) {
         const responseData = await response.json();
         console.log(responseData); // Afficher la réponse JSON du serveur
-        // Réinitialiser les données du formulaire après l'ajout réussi
         setSuccessMessage("Données ajoutées avec succès !");
+        // Faire disparaître le message de succès après 2 secondes
+        setTimeout(() => {
+          setSuccessMessage("");
+        }, 2000);
+        // Réinitialiser les états après l'ajout réussi
+        setDate('');
+        setNumeroExecution('');
+        setNumeroCommande('');
+        setHArriveeCamions('');
+        setBlfArtifices('');
+        setEffictif('');
+        setBlfAmmonix('');
+        setBsTovexArtifices('');
+        setSon('');
+        setBlfTovex('');
+        setType('');
+        setFrequence('');
+        setHeureTir('');
+        setBsAmmonix('');
+        setVitesse('');
+        setObservation('');
       } else {
-        console.error("Erreur lors de l'ajout de données");
+        console.error('Erreur lors de l\'ajout de données');
       }
     } catch (error) {
-      console.error("Erreur réseau:", error);
+      console.error('Erreur réseau:', error);
     }
   };
 
-  const handleAddConfirmation = () => {
-    const isFormFilled = Object.values(formData).every(value => value !== "");
-    if (isFormFilled) {
-      setIsAddPopupOpen(true);
-    } else {
-      setIsEmptyPopupOpen(true);
-    }
+  const handleChangeObservation = (event) => {
+    setObservation(event.target.value);
   };
 
-  const handleUpdateConfirmation = (id) => {
-    setItemId(id);
-    setIsEditPopupOpen(true);
+  // Fonction pour gérer la modification des données
+  const handleModifier = async () => {
+    // Logique pour la modification des données
   };
 
-  const handleUpdateConfirm = () => {
-    setIsEditPopupOpen(false);
-    handleUpdate(ItemId);
+  // Fonction pour gérer la suppression des données
+  const handleSupprimer = async () => {
+    // Logique pour la suppression des données
   };
 
-  const handleUpdate = async (id) => {
-    try {
-      axios.get("http://localhost:8000/sanctum/csrf-cookie");
-      const response = await axios.put(
-        `http://127.0.0.1:8000/api/sautage/${id}`,
-        formData
-      );
-      console.log(response.data);
-      setSuccessMessage("Données mises à jour avec succès !");
-      fetchData();
-    } catch (error) {
-      console.error("Error updating data:", error);
-    }
-  };
-  
-  const handleDeleteConfirmation = (id) => {
-    setItemId(id);
-    setIsDeletePopupOpen(true);
-  };
-
-  const handleDeleteConfirm = () => {
-    setIsDeletePopupOpen(false);
-    handleDelete(ItemId);
-  };
-
-  const handleDelete = async (id) => {
-    try {
-      axios.get("http://localhost:8000/sanctum/csrf-cookie");
-      const response = await axios.delete(
-        `http://127.0.0.1:8000/api/sautage/${id}`
-      );
-      console.log(response.data);
-      setSuccessMessage("Données supprimées avec succès !");
-      fetchData();
-    } catch (error) {
-      console.error("Error deleting data:", error);
-    }
-  };
-
-  const fetchLastEnteredId = async () => {
-    try {
-      const response = await axios.get("http://127.0.0.1:8000/api/commandes");
-      const data = response.data;
-      
-      if (data.length > 0) {
-        const lastEntry = data[data.length - 1];
-
-        setFormData({
-          ...formData,
-          numero_commande: lastEntry.Num_Commande.toString(), 
-        });
-        console.log(formData)
-      } 
-    } catch (error) {
-      console.error("Error fetching last entered ID:", error);
-    }
-  };
-
-  
   return (
-    <div className="sautage">
-      <div style={{ display: "flex", justifyContent: "space-between" }}>
-        <h1
-          style={{
-            textAlign: "left",
-            color: "rgba(255, 255, 255, 0.95)",
-            display: "block",
-            fontSize: "1.4em",
-            marginBlockStart: "1em",
-            marginBlockEnd: "1em",
-            marginInlineStart: "0px",
-            marginInlineEnd: "0px",
-            fontWeight: "bold",
-            marginLeft: "20px",
-          }}
-        >
-          APRES SAUTAGE
-        </h1>
-      </div>
-
-      <div style={{ marginTop: "10px" }}>
+      <div style={{marginLeft:"90px"}}>
+        <div  style={{display:"flex",justifyContent:"space-between"}}>
+          <h1
+              style={{
+                textAlign: "left",
+                color: "rgba(255, 255, 255, 0.95)",
+                display: "block",
+                fontSize: "1.17em",
+                marginBlockStart: "1em",
+                marginBlockEnd: "1em",
+                marginInlineStart: "0px",
+                marginInlineEnd: "0px",
+                fontWeight: "bold",
+                // marginLeft:
+              }}
+          >
+            APRES SAUTAGE
+          </h1>
+        </div>
         {successMessage && <SuccessMessage>{successMessage}</SuccessMessage>}
-
-        {/* Ajouter une marge pour éviter de masquer les champs de formulaire */}
+        <div style={{marginTop: "10px"}}>
+          {/* Ajouter une marge pour éviter de masquer les champs de formulaire */}
+          {/* <form className="form" > onSubmit={handleSubmit} */}
           <table>
             <tr>
               <td colSpan={2}>
                 <div className="form-group">
                   <label htmlFor="date">Date:</label>
                   <input
-                    type="date"
-                    name="date"
-                    value={formData.date}
-                    onChange={handleChange}
-                    required
+                      type="date"
+                      id="date"
+                      value={date}
+                      onChange={(e) => setDate(e.target.value)}
+                      required
                   />
                 </div>
               </td>
               <td>
                 <div className="form-group">
-                  <label htmlFor="h_arrivee_camions">H.Arrivé Camions:</label>
+                  <label htmlFor="numero-execution">H.Arrivé Camions:</label>
                   <input
-                    type="text"
-                    name="h_arrivee_camions"
-                    value={formData.h_arrivee_camions}
-                    onChange={handleChange}
-                    required
+                      type="text"
+                      id="numero-execution"
+                      value={hArriveeCamions}
+                      onChange={(e) => setHArriveeCamions(e.target.value)}
+                      required
                   />
                 </div>
               </td>
               <td>
                 <div className="form-group">
-                  <label htmlFor="blf_artifices">Blf Artifices:</label>
+                  <label htmlFor="numero-execution">Blf Artifices:</label>
                   <input
-                    type="text"
-                    name="blf_artifices"
-                    value={formData.blf_artifices}
-                    onChange={handleChange}
-                    required
+                      type="text"
+                      id="numero-execution"
+                      value={blfArtifices}
+                      onChange={(e) => setBlfArtifices(e.target.value)}
+                      required
                   />
                 </div>
               </td>
               <td>
                 <div className="form-group">
-                  <label htmlFor="frequence">Fréquence (HZ):</label>
+                  <label htmlFor="numero-execution">Fréquence (HZ):</label>
                   <input
-                    type="number"
-                    name="frequence"
-                    value={formData.frequence}
-                    onChange={handleChange}
-                    required
+                      type="number"
+                      id="numero-execution"
+                      value={frequence}
+                      onChange={(e) => setFrequence(e.target.value)}
+                      required
                   />
                 </div>
               </td>
@@ -257,62 +219,61 @@ const SautagePage = () => {
             <tr>
               <td>
                 <div className="form-group">
-                  <label htmlFor="numero_execution">Num d'exécution:</label>
+                  <label htmlFor="numero-execution">Num d'exécution:</label>
                   <input
-                    type="number"
-                    name="numero_execution"
-                    value={formData.numero_execution}
-                    onChange={handleChange}
-                    required
+                      type="number"
+                      id="numero-execution"
+                      value={numeroExecution}
+                      onChange={(e) => setNumeroExecution(e.target.value)}
+                      required
                   />
                 </div>
               </td>
               <td>
                 <div className="form-group">
-                  <label htmlFor="numero_commande">Num Commande:</label>
+                  <label htmlFor="numero-execution">Num Commande:</label>
                   <input
-                    type="number"
-                    name="numero_commande"
-                    value={formData.numero_commande}
-                    onChange={handleChange}
-                    style={{ backgroundColor: "white" }}
-                    disabled
+                      type="number"
+                      id="numero-execution"
+                      value={numeroCommande}
+                      onChange={(e) => setNumeroCommande(e.target.value)}
+                      required
                   />
                 </div>
               </td>
               <td>
                 <div className="form-group">
-                  <label htmlFor="effictif">Effictif:</label>
+                  <label htmlFor="numero-execution">Effictif:</label>
                   <input
-                    type="text"
-                    name="effictif"
-                    value={formData.effictif}
-                    onChange={handleChange}
-                    required
+                      type="text"
+                      id="numero-execution"
+                      value={effictif}
+                      onChange={(e) => setEffictif(e.target.value)}
+                      required
                   />
                 </div>
               </td>
               <td>
                 <div className="form-group">
-                  <label htmlFor="blf_ammonix">Blf Ammonix:</label>
+                  <label htmlFor="numero-execution">Blf Ammonix:</label>
                   <input
-                    type="text"
-                    name="blf_ammonix"
-                    value={formData.blf_ammonix}
-                    onChange={handleChange}
-                    required
+                      type="text"
+                      id="numero-execution"
+                      value={blfAmmonix}
+                      onChange={(e) => setBlfAmmonix(e.target.value)}
+                      required
                   />
                 </div>
               </td>
               <td>
                 <div className="form-group">
-                  <label htmlFor="vitesse">Vitesse (mm/s):</label>
+                  <label htmlFor="numero-execution">Vitesse (mm/s):</label>
                   <input
-                    type="number"
-                    name="vitesse"
-                    value={formData.vitesse}
-                    onChange={handleChange}
-                    required
+                      type="number"
+                      id="numero-execution"
+                      value={vitesse}
+                      onChange={(e) => setVitesse(e.target.value)}
+                      required
                   />
                 </div>
               </td>
@@ -323,39 +284,37 @@ const SautagePage = () => {
               <td></td>
               <td>
                 <div className="form-group">
-                  <label htmlFor="bs_tovex_artifices">
-                    Bs Tovex Artifices:
-                  </label>
+                  <label htmlFor="numero-execution">Bs Tovex Artifices:</label>
                   <input
-                    type="text"
-                    name="bs_tovex_artifices"
-                    value={formData.bs_tovex_artifices}
-                    onChange={handleChange}
-                    required
+                      type="text"
+                      id="numero-execution"
+                      value={bsTovexArtifices}
+                      onChange={(e) => setBsTovexArtifices(e.target.value)}
+                      required
                   />
                 </div>
               </td>
               <td>
                 <div className="form-group">
-                  <label htmlFor="son">Son (db):</label>
+                  <label htmlFor="numero-execution">Son (db):</label>
                   <input
-                    type="number"
-                    name="son"
-                    value={formData.son}
-                    onChange={handleChange}
-                    required
+                      type="number"
+                      id="numero-execution"
+                      value={son}
+                      onChange={(e) => setSon(e.target.value)}
+                      required
                   />
                 </div>
               </td>
               <td>
                 <div className="form-group">
-                  <label htmlFor="blf_tovex">Blf Tovex:</label>
+                  <label htmlFor="numero-execution">Blf Tovex:</label>
                   <input
-                    type="text"
-                    name="blf_tovex"
-                    value={formData.blf_tovex}
-                    onChange={handleChange}
-                    required
+                      type="text"
+                      id="numero-execution"
+                      value={blfTovex}
+                      onChange={(e) => setBlfTovex(e.target.value)}
+                      required
                   />
                 </div>
               </td>
@@ -367,35 +326,37 @@ const SautagePage = () => {
 
               <td>
                 <div className="form-group">
-                  <label htmlFor="type">Type:</label>
-                  <select name="type" onChange={handleChange} value={formData.type}>
-                    <option value="">select type </option>
-                    <option value="YARA">YARA</option>
-                    <option value="EGYPT">EGYPT</option>
-                  </select>
-                </div>
-              </td>
-              <td>
-                <div className="form-group">
-                  <label htmlFor="heure_tir">Heure de Tir:</label>
+                  <label htmlFor="numero-execution">Type:</label>
                   <input
-                    type="text"
-                    name="heure_tir"
-                    value={formData.heure_tir}
-                    onChange={handleChange}
-                    required
+                      type="text"
+                      id="numero-execution"
+                      value={type}
+                      onChange={(e) => setType(e.target.value)}
+                      required
                   />
                 </div>
               </td>
               <td>
                 <div className="form-group">
-                  <label htmlFor="bs_ammonix">Bs Ammonix:</label>
+                  <label htmlFor="numero-execution">Heure de Tir:</label>
                   <input
-                    type="text"
-                    name="bs_ammonix"
-                    value={formData.bs_ammonix}
-                    onChange={handleChange}
-                    required
+                      type="text"
+                      id="numero-execution"
+                      value={heureTir}
+                      onChange={(e) => setHeureTir(e.target.value)}
+                      required
+                  />
+                </div>
+              </td>
+              <td>
+                <div className="form-group">
+                  <label htmlFor="numero-execution">Bs Ammonix:</label>
+                  <input
+                      type="text"
+                      id="numero-execution"
+                      value={bsAmmonix}
+                      onChange={(e) => setBsAmmonix(e.target.value)}
+                      required
                   />
                 </div>
               </td>
@@ -407,81 +368,44 @@ const SautagePage = () => {
                 <div className="form-group">
                   <label htmlFor="observation">Observation:</label>
                   <textarea
-                    name="observation"
-                    value={formData.observation}
-                    onChange={handleChange}
-                    rows={5}
-                    cols={150}
+                      id="observation"
+                      value={observation}
+                      onChange={handleChangeObservation}
+                      rows={5} // Spécifiez le nombre de lignes visible
+                      cols={150} // Spécifiez la largeur en nombre de caractères
                   />
                 </div>
               </td>
             </tr>
           </table>
 
-          <div className="btn-container">
+          {/* Boutons --> utiliser des function*/}
+          <div className="btn-container" style={{display: "inline-block"}}>
             <button
-              style={{ backgroundColor: "#45a049", width: "220px" }}
-              className="btn btn-ajouter"
-              type="submit"
-              onClick={handleAddConfirmation}
+                style={{backgroundColor: "#45a049"}}
+                className="btn btn-ajouter"
+                type="submit"
+                onClick={handleAjouter}
             >
               AJOUTER
             </button>
-            <button
-            style={{ backgroundColor: "#45a049", width: "220px" }}
-            className="btn btn-edit"
-            type="button"
-            onClick={() => handleUpdateConfirmation(formData.numero_execution)}
-          >
-            MODIFIER
-          </button>
+          </div>
           <button
-            style={{ backgroundColor: "#45a049", width: "220px" }}
-            className="btn btn-delete"
-            type="button"
-            onClick={() => handleDeleteConfirmation(formData.numero_execution)}
-          >
-            SUPPRIMER
-          </button>
-            <button
               className="btn btn-clear"
-              style={{ backgroundColor: "grey", width: "220px" }}
+              style={{backgroundColor: "grey", width: "220px"}}
               type="button"
               onClick={handleClearForm}
-            >
-              EFFACER
-            </button>
-
-            {isAddPopupOpen && (
-              <ConfirmationPopup
-                message="Êtes-vous sûr de vouloir ajouter les données sautage ?"
-                onConfirm={handleAddConfirm}
-                onClose={() => setIsAddPopupOpen(false)}
-              />
-            )}
-            {isEmptyPopupOpen && (
-              <ConfirmationPopup
-                message="Veuillez remplir tous les champs du formulaire"
-                onConfirm={() => setIsEmptyPopupOpen(false)}
-                onClose={() => setIsEmptyPopupOpen(false)}
-              />
-            )}
-            {isEditPopupOpen && (
-              <ConfirmationPopup
-                message="Êtes-vous sûr de vouloir modifier les données sautage ?"
-                onConfirm={handleUpdateConfirm}
-                onClose={() => setIsEditPopupOpen(false)}
-              />
-            )}
-            {isDeletePopupOpen && (
-              <ConfirmationPopup
-                message="Êtes-vous déjà en train de supprimer les données sautage ?"
-                onConfirm={handleDeleteConfirm}
-                onClose={() => setIsDeletePopupOpen(false)} />
-            )}
-          </div>
+          >
+            EFFACER
+          </button>
+          <Link to="/GestionSautage"> {/* Utilisation de Link pour naviguer vers /rate */}
+            <button className="btn btn-clear">Gestions des Sautages</button>
+          </Link>
+          <Link to="/Rate"> {/* Utilisation de Link pour naviguer vers /rate */}
+            <button className="btn btn-clear" style={{backgroundColor: 'red'}}>Raté de tir ?</button>
+          </Link>
+        </div>
       </div>
-    </div>
   );
 };
 

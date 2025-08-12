@@ -62,6 +62,13 @@ return [
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
+        'mysql2' => [
+            'driver' => 'mysql',
+            'host' => env('DB_HOST_SECOND', '127.0.0.1'),
+            'database' => env('DB_DATABASE_SECOND', 'ocp_drilling'),
+            'username' => env('DB_USERNAME_SECOND', 'root'),
+            'password' => env('DB_PASSWORD_SECOND', ''),
+        ],
 
         'pgsql' => [
             'driver' => 'pgsql',

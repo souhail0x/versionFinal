@@ -94,3 +94,17 @@ Route::post('rate', [RateController::class, 'store']);
 Route::get('rate/{id}', [RateController::class, 'show']);
 Route::put('rate/{id}', [RateController::class, 'update']);
 Route::delete('rate/{id}', [RateController::class, 'destroy']);
+use App\Http\Controllers\MachineController;
+use App\Http\Controllers\MachineTrackingController;
+use Illuminate\Support\Facades\DB;
+
+Route::post('/machines', [MachineController::class, 'store']);
+Route::post('/machine-tracking', [MachineTrackingController::class, 'store']);
+
+Route::get('/machine_tracking', function () {
+    $trackingData = DB::connection('mysql2')
+        ->table('machine_tracking_data')
+        ->get();
+
+    return response()->json($trackingData);
+});

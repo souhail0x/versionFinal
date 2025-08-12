@@ -17,8 +17,9 @@ function CommandPage2() {
   const [updateItemId, setUpdateItemId] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
   const [isGeneratePDFPopupOpen, setIsGeneratePDFPopupOpen] = useState(false);
-  const [commandId, setCommandId] = useState('')
-  const [machine, setMachine] = useState([]);
+  const [commandId, setCommandId] = useState('');
+  const [machineData, setMachineData] = useState([]);
+  const [machinesList, setMachinesList] = useState([]);
   const [formData, setFormData] = useState({
     date: "",
     Num_Commande: "",
@@ -43,6 +44,123 @@ function CommandPage2() {
   const [data, setData] = useState(null);
   const [submittedData, setSubmittedData] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [fieldOptions, setFieldOptions] = useState({});
+
+  useEffect(() => {
+    fetchData();
+    fetchMachinesList();
+  }, []);
+
+  const fetchMachinesList = async () => {
+    try {
+      const response = await axios.get("http://127.0.0.1:8000/api/machine_tracking");
+      const uniqueMachines = [...new Set(
+        response.data
+          .filter(item => item.machine_name)
+          .map(item => item.machine_name)
+      )];
+      setMachinesList(uniqueMachines);
+    } catch (error) {
+      console.error("Error fetching machines list:", error);
+    }
+  };
+
+  const fetchMachineData = async (machineName) => {
+    try {
+      const response = await axios.get(`http://127.0.0.1:8000/api/machine_tracking?machine_name=${machineName}`);
+      if (response.data && response.data.length > 0) {
+        // Filter to only include rows with the exact machine_name
+        const filteredData = response.data.filter(item => item.machine_name === machineName);
+        setMachineData(filteredData);
+        
+        // Create options for fields with multiple values from the filtered data
+        const options = {};
+        const fieldsToCheck = ['panneau', 'tranche', 'niveau', 'nombre_trous_par_poste', 
+                              'nombre_ranges', 'nombre_trous_par_range', 'banquette_maille',
+                              'espacement_maille', 'profondeur_moyenne'];
+        
+        fieldsToCheck.forEach(field => {
+          const uniqueValues = [...new Set(filteredData.map(item => item[field]))];
+          if (uniqueValues.length > 1) {
+            options[field] = uniqueValues;
+          }
+        });
+        
+        setFieldOptions(options);
+        
+        // Return the first record from the filtered data
+        return filteredData[0];
+      }
+      return null;
+    } catch (error) {
+      console.error("Error fetching machine data:", error);
+      return null;
+    }
+  };
+
+  const handleMachineChange = async (e) => {
+    const machineName = e.target.value;
+    setFormData(prev => ({
+      ...prev,
+      foration: machineName
+    }));
+
+    if (machineName) {
+      const machineData = await fetchMachineData(machineName);
+      if (machineData) {
+        setFormData(prev => ({
+          ...prev,
+          date: machineData.date || "",
+          Num_Commande: machineData.poste || "",
+          panneau: machineData.panneau || "",
+          tranche: machineData.tranche ? machineData.tranche.toString() : "",
+          niveau: machineData.niveau || "",
+          nombre_trous: machineData.nombre_trous_par_poste ? machineData.nombre_trous_par_poste.toString() : "",
+          nombre_ranges: machineData.nombre_ranges ? machineData.nombre_ranges.toString() : "",
+          trous_range: machineData.nombre_trous_par_range ? machineData.nombre_trous_par_range.toString() : "",
+          maille_banquette: machineData.banquette_maille ? parseFloat(machineData.banquette_maille).toString() : "",
+          espacement: machineData.espacement_maille ? parseFloat(machineData.espacement_maille).toString() : "",
+          profondeur: machineData.profondeur_moyenne ? parseFloat(machineData.profondeur_moyenne).toString() : "",
+        }));
+      }
+    }
+  };
+
+  const renderField = (fieldName, label, value, options) => {
+    if (options && options.length > 1) {
+      return (
+        <div className="form-group">
+          <label htmlFor={fieldName}>{label}:</label>
+          <select
+            id={fieldName}
+            name={fieldName}
+            value={value}
+            onChange={handleChange}
+          >
+            {options.map((option, index) => (
+              <option key={index} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </div>
+      );
+    } else {
+      return (
+        <div className="form-group">
+          <label htmlFor={fieldName}>{label}:</label>
+          <input
+            type={fieldName === 'profondeur' ? 'number' : 'text'}
+            id={fieldName}
+            name={fieldName}
+            value={value}
+            onChange={handleChange}
+            step={fieldName === 'profondeur' ? "0.01" : undefined}
+          />
+        </div>
+      );
+    }
+  };
 
   const handleResetConfirmation = () => {
     setIsResetPopupOpen(true);
@@ -66,10 +184,6 @@ function CommandPage2() {
     setIsOpen(!isOpen);
     console.log(formData.nombre_ranges);
   };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const fetchData = async () => {
     try {
@@ -111,10 +225,11 @@ function CommandPage2() {
 
   const handleAddConfirm = () => {
     setIsAddPopupOpen(false);
-    if ( handleAdd()) {
+    if (handleAdd()) {
       addCalcules();
     }
   };
+
   const addCalcules = async () => {
     try {
       axios.get("http://localhost:8000/sanctum/csrf-cookie");
@@ -145,17 +260,18 @@ function CommandPage2() {
           prix_detonateur: submittedData.prix_detonateur,
           prix_raccord: submittedData.prix_raccord,
           prix_ammonix: submittedData.prix_ammonix,
-          prix_lingeTir: submittedData.prix_lingeTir, // Corrected key name
+          prix_lingeTir: submittedData.prix_lingeTir,
           prix_tovex: submittedData.prix_tovex,
         }
       );
       console.log(response.data);
-      setSuccessMessage("Caclules ajoutées avec succès !");
+      setSuccessMessage("Calculs ajoutées avec succès !");
       fetchData();
     } catch (error) {
       console.error("Error adding data:", error);
     }
   };
+
   const handleAdd = async () => {
     try {
       axios.get("http://localhost:8000/sanctum/csrf-cookie");
@@ -166,8 +282,10 @@ function CommandPage2() {
       console.log(response.data);
       setSuccessMessage("Données ajoutées avec succès !");
       fetchData();
+      return true;
     } catch (error) {
       console.error("Error adding data:", error);
+      return false;
     }
   };
 
@@ -214,7 +332,6 @@ function CommandPage2() {
         `http://127.0.0.1:8000/api/commandes/${id}`
       );
       console.log(response.data);
-
       setSuccessMessage("Données supprimées avec succès !");
       fetchData();
     } catch (error) {
@@ -222,17 +339,17 @@ function CommandPage2() {
     }
   };
 
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({
       ...formData,
-      [name]: name === "profondeur" ? parseFloat(value) : value, // Convertir la profondeur en nombre décimal
+      [name]: name === "profondeur" ? parseFloat(value) : value,
     });
   };
+
   const generatePDFHandler = () => {
     generatePDF(formData, submittedData);
-    setSuccessMessage("PDF genéré avec succès !");
+    setSuccessMessage("PDF généré avec succès !");
   };
 
   const handleSubmit = (e) => {
@@ -246,7 +363,6 @@ function CommandPage2() {
     }
 
     if (emptyFields.length === 0) {
-      // Calculer les résultats
       const longeur =
         parseInt(formData.espacement) * parseInt(formData.trous_range);
       const largeur =
@@ -267,12 +383,11 @@ function CommandPage2() {
         tovex = parseInt(formData.nombre_trous) * parseInt(3);
       }
 
-      // Vérifier si les résultats ne sont pas multiples de 25
       if (ammonix % 25 !== 0) {
-        ammonix = Math.ceil(ammonix / 25) * 25; // Arrondir à la prochaine valeur multiple de 25
+        ammonix = Math.ceil(ammonix / 25) * 25;
       }
       if (tovex % 25 !== 0) {
-        tovex = Math.ceil(tovex / 25) * 25; // Arrondir à la prochaine valeur multiple de 25
+        tovex = Math.ceil(tovex / 25) * 25;
       }
 
       const aei = 1;
@@ -387,73 +502,6 @@ function CommandPage2() {
       setIsEmptyPopupOpen(true);
     }
   };
-  const chooseMachine = async (e) => {
-    const { name, value } = e.target;
-
-    setFormData({
-      ...formData,
-      [name]: value, // Update the form data with the selected value
-    });
-
-    try {
-      // Use the updated value of machine directly from the state
-      const response = await axios.get(`http://127.0.0.1:8000/api/commandes/machine/${value}`);
-
-      console.log(commandId);
-      setMachine(response.data);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  };
-
-  useEffect(() => {
-    if (machine && machine.length > 0) {
-      // Update the form data with the machine data
-      setCommandId(machine[0].id)
-      setFormData({
-        ...formData,
-        date: machine[0].date || "",
-        Num_Commande: machine[0].Num_Commande || "",
-        panneau: machine[0].panneau || "",
-        tranche: machine[0].tranche || "",
-        niveau: machine[0].niveau || "",
-        mode_tir: machine[0].mode_tir || "",
-        foration: machine[0].foration || "",
-        nombre_trous: machine[0].nombre_trous || "",
-        nombre_ranges: machine[0].nombre_ranges || "",
-        trous_range: machine[0].trous_range || "",
-        maille_banquette: machine[0].maille_banquette || "",
-        decappage: machine[0].decappage || "",
-        profondeur: machine[0].profondeur || "",
-        zone_tir: machine[0].zone_tir || "",
-        mode_charge: machine[0].mode_charge || "",
-        dosage_prevu: machine[0].dosage_prevu || "",
-        schema_tir: machine[0].schema_tir || "",
-      });
-    } else {
-      setFormData({
-        ...formData,
-        date: "",
-        Num_Commande: "",
-        panneau: "",
-        tranche: "",
-        niveau: "",
-        mode_tir: "",
-        foration: "",
-        nombre_trous: "",
-        nombre_ranges: "",
-        trous_range: "",
-        maille_banquette: "",
-        decappage: "",
-        profondeur: "",
-        zone_tir: "",
-        mode_charge: "",
-        dosage_prevu: "",
-        schema_tir: "",
-      })
-    }
-  }, [machine]);
-
 
   return (
     <div className="page-commande">
@@ -487,67 +535,36 @@ function CommandPage2() {
               </td>
 
               <td>
-                <div className="form-group">
-                  <label htmlFor="niveau">Niveau :</label>
-                  <select
-                    id="niveau"
-                    name="niveau"
-                    value={formData.niveau}
-                    onChange={handleChange}
-                  >
-                    <option value="">select niveau</option>
-                    <option value="R/C1">R/C1</option>
-                    <option value="R/C2">R/C2</option>
-                    <option value="R/C3">R/C3</option>
-                    <option value="R/C4">R/C4</option>
-                    <option value="R/C5">R/C5</option>
-                    <option value="R/C6">R/C6</option>
-                    <option value="R/SB">R/SB</option>
-                    <option value="R/SA1">R/SA1</option>
-                    <option value="R/SA2">R/SA2</option>
-                    <option value="Int1/2">Int1/2</option>
-                    <option value="Int2/3">Int2/3</option>
-                    <option value="Int3/4">Int3/4</option>
-                    <option value="Int4/5">Int4/5</option>
-                    <option value="Int5/6">Int5/6</option>
-                    <option value="Int3/5">Int3/5</option>
-                  </select>
-                </div>
+                {renderField(
+                  'niveau',
+                  'Niveau',
+                  formData.niveau,
+                  fieldOptions['niveau'] || [
+                    "R/C1", "R/C2", "R/C3", "R/C4", "R/C5", "R/C6", 
+                    "R/SB", "R/SA1", "R/SA2", "Int1/2", "Int2/3", 
+                    "Int3/4", "Int4/5", "Int5/6", "Int3/5"
+                  ]
+                )}
               </td>
 
               <td>
-                <div className="form-group">
-                  <label htmlFor="panneau">Panneau :</label>
-                  <select
-                    id="panneau"
-                    name="panneau"
-                    value={formData.panneau}
-                    onChange={handleChange}
-                  >
-                    <option value="">select panneau</option>
-                    <option value="P1">P1</option>
-                    <option value="P2">P2</option>
-                    <option value="P3">P3</option>
-                    <option value="P4">P4</option>
-                    <option value="P5">P5</option>
-                    <option value="P6">P6</option>
-                    <option value="P7">P7</option>
-                    <option value="P8">P8</option>
-                  </select>
-                </div>
+                {renderField(
+                  'panneau',
+                  'Panneau',
+                  formData.panneau,
+                  fieldOptions['panneau'] || [
+                    "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"
+                  ]
+                )}
               </td>
 
               <td>
-                <div className="form-group">
-                  <label htmlFor="tranche">Tranche :</label>
-                  <input
-                    type="text"
-                    id="tranche"
-                    name="tranche"
-                    value={formData.tranche}
-                    onChange={handleChange}
-                  />
-                </div>
+                {renderField(
+                  'tranche',
+                  'Tranche',
+                  formData.tranche,
+                  fieldOptions['tranche']
+                )}
               </td>
             </tr>
             <tr>
@@ -585,93 +602,53 @@ function CommandPage2() {
                     id="foration"
                     name="foration"
                     value={formData.foration}
-                    // onChange={(e) => { chooseMachine(e) }}
-                    onChange={ handleChange }
+                    onChange={handleMachineChange}
                   >
                     <option value="">select Foration</option>
-                    <option value="PV1">PV1</option>
-                    <option value="DKS">DKS</option>
-                    <option value="SKF1">SKF1</option>
-                    <option value="SNF2">SNF2</option>
-                    <option value="D500">D500</option>
-                    <option value="D700">D700</option>
+                    {machinesList.map((machine, index) => (
+                      <option key={index} value={machine}>
+                        {machine}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </td>
               <td>
-                <div className="form-group">
-                  <label htmlFor="nombre_trous">Nombre de trous :</label>
-                  <input
-                    type="number"
-                    id="nombre_trous"
-                    name="nombre_trous"
-                    value={formData.nombre_trous}
-                    onChange={handleChange}
-                  />
-                </div>
+                {renderField(
+                  'nombre_trous',
+                  'Nombre de trous',
+                  formData.nombre_trous,
+                  fieldOptions['nombre_trous_par_poste']
+                )}
               </td>
             </tr>
             <tr>
               <td></td>
               <td></td>
               <td>
-                <div className="form-group">
-                  <label htmlFor="trous_range">
-                    Nombre de trous par rangé :
-                  </label>
-                  <input
-                    type="number"
-                    id="trous_range"
-                    name="trous_range"
-                    value={formData.trous_range}
-                    onChange={handleChange}
-                  />
-                </div>
+                {renderField(
+                  'trous_range',
+                  'Nombre de trous par rangé',
+                  formData.trous_range,
+                  fieldOptions['nombre_trous_par_range']
+                )}
               </td>
               <td>
                 <div className="form-group">
                   <label htmlFor="espacement">Maille :</label>
-                  <div
-                    style={{
-                      display: "flex",
-                      padding: " 0 15px",
-                    }}
-                  >
-                    <select
-                      id="espacement"
-                      name="espacement"
-                      className="espacement"
-                      value={formData.espacement}
-                      onChange={handleChange}
-                      style={{
-                        width: "170px",
-                        // margin:"1px"
-                      }}
-                    >
-                      <option>espacement</option>
-                      {[...Array(10)].map((_, index) => (
-                        <option key={index + 1} value={index + 1}>
-                          {index + 1}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      id="maille_banquette"
-                      name="maille_banquette"
-                      className="maille_banquette"
-                      value={formData.maille_banquette}
-                      onChange={handleChange}
-                      style={{
-                        width: "calc((100% - 22px))",
-                      }}
-                    >
-                      <option>banquette</option>
-                      {[...Array(10)].map((_, index) => (
-                        <option key={index + 1} value={index + 1}>
-                          {index + 1}
-                        </option>
-                      ))}
-                    </select>
+                  <div style={{ display: "flex", padding: "0 15px" }}>
+                    {renderField(
+                      'espacement',
+                      'espacement',
+                      formData.espacement,
+                      fieldOptions['espacement_maille']
+                    )}
+                    {renderField(
+                      'maille_banquette',
+                      'banquette',
+                      formData.maille_banquette,
+                      fieldOptions['banquette_maille']
+                    )}
                   </div>
                 </div>
               </td>
@@ -702,19 +679,13 @@ function CommandPage2() {
             <tr>
               <td></td>
               <td></td>
-
               <td>
-                <div className="form-group">
-                  <label htmlFor="profondeur">Profondeur :</label>
-                  <input
-                    type="number" // Changer le type en "number"
-                    id="profondeur"
-                    name="profondeur"
-                    value={formData.profondeur}
-                    onChange={handleChange}
-                    step="0.01" // Spécifier la précision à deux chiffres après la virgule
-                  />
-                </div>
+                {renderField(
+                  'profondeur',
+                  'Profondeur',
+                  formData.profondeur,
+                  fieldOptions['profondeur_moyenne']
+                )}
               </td>
               <td>
                 <div className="form-group">
@@ -788,16 +759,12 @@ function CommandPage2() {
                 </div>
               </td>
               <td>
-                <div className="form-group">
-                  <label htmlFor="nombre_ranges">Nombre de rangés :</label>
-                  <input
-                    type="number"
-                    id="nombre_ranges"
-                    name="nombre_ranges"
-                    value={formData.nombre_ranges}
-                    onChange={handleChange}
-                  />
-                </div>
+                {renderField(
+                  'nombre_ranges',
+                  'Nombre de rangés',
+                  formData.nombre_ranges,
+                  fieldOptions['nombre_ranges']
+                )}
               </td>
             </tr>
           </table>
@@ -870,7 +837,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={parseFloat(submittedData.longeur).toFixed(2) + " m"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -883,7 +850,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.largeur.toFixed(2) + " m"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -896,7 +863,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.surface.toFixed(2) + " m²"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -909,7 +876,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.volume.toFixed(2) + " m³"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -923,7 +890,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.ammonix + " Kg"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -935,7 +902,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.dosage.toFixed(2) + " g/m³"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -947,7 +914,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.tovex + " Kg"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -959,7 +926,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.metrageFore.toFixed(2) + " ml"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -973,7 +940,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.ligneDeTir + " m"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -985,7 +952,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.aei + " U"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1001,7 +968,7 @@ function CommandPage2() {
                               value={
                                 submittedData.chargeInstantanee.toFixed(2) + " Kg"
                               }
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1015,7 +982,7 @@ function CommandPage2() {
                               value={
                                 submittedData.repartition.toFixed(2) + " Sac/trou"
                               }
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1030,7 +997,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.rendement.toFixed(2) + " m³/h"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1043,7 +1010,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={parseFloat(formData.profondeur).toFixed(2) + " m"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1060,7 +1027,7 @@ function CommandPage2() {
                                 submittedData.detonateur450.toFixed(2) +
                                 " (450ms)"
                               }
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1072,7 +1039,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.r17 + " U"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1086,7 +1053,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.r25 + " U"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1098,7 +1065,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.r42 + " U"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1110,7 +1077,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.r65 + " U"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1122,7 +1089,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.r100 + " U"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1148,7 +1115,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.prix_aei.toFixed(2) + " Dh"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1163,7 +1130,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.prix_detonateur.toFixed(2) + " Dh"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1178,7 +1145,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.prix_raccord.toFixed(2) + " Dh"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1191,7 +1158,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.prix_ammonix.toFixed(2) + " Dh"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1209,7 +1176,7 @@ function CommandPage2() {
                               value={
                                 parseFloat(submittedData.prix_lingeTir).toFixed(2) + " Dh"
                               }
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>
@@ -1221,7 +1188,7 @@ function CommandPage2() {
                               id=""
                               name=""
                               value={submittedData.prix_tovex.toFixed(2) + " Dh"}
-                              readOnly // Rendre le champ en lecture seule
+                              readOnly
                             />
                           </div>
                         </td>

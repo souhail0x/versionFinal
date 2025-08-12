@@ -55,5 +55,6 @@
   "repository": {
     "type": "git",
     "url": "no"
-  }
+  },
+  "devDependencies": {}
 }

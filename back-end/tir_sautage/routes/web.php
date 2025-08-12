@@ -3,13 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SautageGestionController;
 use App\Http\Controllers\CommandeController;
-
-
-
-
-
-
-
+use Illuminate\Support\Facades\DB;
 
 /*
 |--------------------------------------------------------------------------
@@ -32,3 +26,7 @@ Route::get('/commandes/{id}', [CommandeController::class, 'show']);
 Route::put('/commandes/{id}', [CommandeController::class, 'update']);
 Route::delete('/commandes/{id}', [CommandeController::class, 'destroy']);
 
+Route::get('/machine_tracking',function(){
+    $trackingData = DB::connection('mysql2')->table('machine_tracking_data')->get();
+    dd($trackingData);
+    });

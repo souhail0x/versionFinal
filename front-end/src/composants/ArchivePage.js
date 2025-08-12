@@ -14,7 +14,9 @@ function ArchivePage() {
                     throw new Error('Failed to fetch data');
                 }
                 const data = await response.json();
-                setArchiveData(data); // Mettre à jour l'état avec les données de l'API
+                setArchiveData(data);
+                console.log(archiveData)
+                // Mettre à jour l'état avec les données de l'API
             } catch (error) {
                 console.error('Error fetching data:', error);
             }
@@ -44,6 +46,7 @@ function ArchivePage() {
                 <thead className='archiveThead'>
                     <tr>
                         <th>Date Excel</th>
+                        <th>Num Commande</th>
                         <th>Panneau Tranche</th>
                         <th>Niveau</th>
                         <th>Mode de Tir</th>
@@ -53,13 +56,19 @@ function ArchivePage() {
                         <th>Nb Tr Range</th>
                         <th>Decappage</th>
                         <th>Profondeur</th>
+                        <th>Banquette</th>
                         <th>Zone de Tir</th>
+                        <th>Mode de Charge</th>
+                        <th>Dosage Prevu</th>
+                        <th>Espacement</th>
+                        <th>Shema de Tir</th>
                     </tr>
                 </thead>
                 <tbody>
                     {archiveData.map((item, index) => (
                         <tr key={index}>
                             <td>{item.date}</td>
+                            <td>{item.Num_Commande}</td>
                             <td>{item.panneau}</td>
                             <td>{item.niveau}</td>
                             <td>{item.mode_tir}</td>
@@ -69,7 +78,12 @@ function ArchivePage() {
                             <td>{item.trous_range}</td>
                             <td>{item.decappage}</td>
                             <td>{item.profondeur}</td>
+                            <td>{item.maille_banquette}</td>
                             <td>{item.zone_tir}</td>
+                            <td>{item.mode_charge}</td>
+                            <td>{item.dosage_prevu}</td>
+                            <td>{item.espacement}</td>
+                            <td>{item.schema_tir}</td>
                         </tr>
                     ))}
                 </tbody>
